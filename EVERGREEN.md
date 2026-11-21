@@ -78,4 +78,11 @@ main-header cwd and side restart without changing the main file. The child still
 `--session-dir`/`--session-id`; copied `--session <file>` commands follow Pi's interactive choices.
 Watcher does not call `/import` or implement session copying, so Pi's failed-import cleanup and
 duplicate-file fixes need no workaround. Interactive missing-cwd dialogs are not PTY-tested.
-Tested against Pi 1.5.2.
+Pi 1.6.0 emits startup extension events over RPC and avoids duplicate session_start/resource
+handlers; Watcher already handles extension_error and keeps stderr separate from JSON framing.
+Reload session_start refreshes the bridge context. Last-assistant text now ignores aborted/error-only
+messages; Watcher uses the RPC result without reconstructing it. TUI render arrays are read-only:
+Watcher iterates/slices child output and builds its own frame without mutating cached arrays.
+Resource resolution and model selection need no workaround; Watcher preserves explicit side models
+rather than depending on Pi's OpenAI/Azure/Codex default.
+Tested against Pi 1.6.0.
