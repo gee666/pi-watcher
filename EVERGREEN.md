@@ -85,4 +85,10 @@ messages; Watcher uses the RPC result without reconstructing it. TUI render arra
 Watcher iterates/slices child output and builds its own frame without mutating cached arrays.
 Resource resolution and model selection need no workaround; Watcher preserves explicit side models
 rather than depending on Pi's OpenAI/Azure/Codex default.
-Tested against Pi 1.6.0.
+Pi 1.6.1 makes RPC/session large-line parsing linear without changing JSONL framing; Watcher's
+reader already scans only new chunks. Editor repaint fixes need no workaround: Watcher uses its
+own overlay editor, not `pasteToEditor`/`setEditorText`. Optional native-dialog `blockedKind` leaves
+existing calls valid; RPC dialog requests do not carry it. Clipboard writes use Pi's helper and
+inherit Wayland's explicit text/plain MIME type. Watcher does not use the removed cache-miss
+notice settings accessors or manage Pi notice settings.
+Tested against Pi 1.6.1.
