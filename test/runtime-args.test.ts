@@ -75,6 +75,12 @@ test("inheritCliArgs forwards resource/tool flags, skips model/session/mode flag
 	assert.equal(result.hasTools, true);
 });
 
+test("inheritCliArgs leaves the Pi profile to the environment", () => {
+	const result = inheritCliArgs(["node", "pi", "--agent-dir", "./alternate profile", "--no-mcp"]);
+	assert.deepEqual(result.args, ["--no-mcp"]);
+	assert.deepEqual(result.extensionFlags, []);
+});
+
 test("inheritCliArgs follows pi's value heuristic for unknown flags and stops at --", () => {
 	const result = inheritCliArgs(["node", "pi", "--level", "high", "--flag", "-ne", "--", "--not-a-flag"], {});
 	assert.deepEqual(result.args, ["--level=high", "--flag", "--no-extensions"]);

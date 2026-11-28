@@ -12,7 +12,7 @@ pi install npm:oira666_pi-watcher
 
 Then restart Pi or run `/reload`. Requires Node.js **22.19+** and the modular Pi installation. The child launcher uses Pi's package-manager loading interfaces. Standalone compiled Pi binaries are not supported.
 
-Tested against Pi 1.6.1.
+Tested against Pi 1.7.0.
 
 For local development:
 
@@ -84,7 +84,7 @@ On first use, Watcher creates:
 ~/.pi/agent/pi-watcher.json
 ```
 
-It respects `PI_CODING_AGENT_DIR`. Example:
+It respects `PI_CODING_AGENT_DIR` and Pi's `--agent-dir` override. Example:
 
 ```json
 {

@@ -20,7 +20,7 @@ test("global Pi: Watcher observes main history and live tools, preserves main, a
   const report = join(root, "report.json");
   try {
     const child = spawn(process.env.EVERGREEN_PI_BIN || "pi", [
-      "--print", "--mode", "json", "--model", model,
+      "--agent-dir", agent, "--print", "--mode", "json", "--model", model,
       "--session", join(root, "main.jsonl"),
       "--no-extensions", "--no-mcp", "--no-skills", "--no-context-files",
       "--extension", resolve("src/index.ts"),
@@ -28,7 +28,7 @@ test("global Pi: Watcher observes main history and live tools, preserves main, a
       "Reply only with ACK. This main session's observation token is EVERGREEN_MAIN_7c91. Do not use tools.",
     ], {
       cwd: root,
-      env: { ...process.env, PI_CODING_AGENT_DIR: agent, EVERGREEN_REPORT: report, PI_SKIP_VERSION_CHECK: "1" },
+      env: { ...process.env, EVERGREEN_REPORT: report, PI_SKIP_VERSION_CHECK: "1" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let stdout = "";

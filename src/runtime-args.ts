@@ -223,8 +223,9 @@ const FORWARD_BOOLEAN_FLAGS = new Map<string, string>([
 	["--no-builtin-tools", "--no-builtin-tools"],
 	["-nbt", "--no-builtin-tools"],
 ]);
-/** Built-in flags NOT inherited (model, session, mode, output), with whether they take a value. */
+/** Built-in flags not forwarded as CLI arguments, with whether they take a value. */
 const SKIP_FLAGS = new Map<string, boolean>([
+	["--agent-dir", true], // Pi already puts the resolved profile in PI_CODING_AGENT_DIR.
 	["--mode", true],
 	["--provider", true],
 	["--model", true],

@@ -57,7 +57,8 @@ the panel without prompting or losing the side conversation.
 E2E launches `$EVERGREEN_PI_BIN` (or `pi` on PATH) with stdin ignored and uses
 `$EVERGREEN_E2E_MODEL` (required) for real main/side model calls. It verifies reading actual main
 history, live-tool access, unchanged main history, and exact side-history restoration after restart.
-It copies configured auth/models into a temporary agent directory; credentials are never committed.
+It copies configured auth/models into a temporary profile and selects it with `--agent-dir`;
+credentials are never committed.
 The child uses the latest modular npm Pi from devDependencies, even with a standalone global host.
 
 ## Relevant changelog topics
@@ -91,4 +92,8 @@ own overlay editor, not `pasteToEditor`/`setEditorText`. Optional native-dialog 
 existing calls valid; RPC dialog requests do not carry it. Clipboard writes use Pi's helper and
 inherit Wayland's explicit text/plain MIME type. Watcher does not use the removed cache-miss
 notice settings accessors or manage Pi notice settings.
-Tested against Pi 1.6.1.
+Pi 1.7.0 resolves `--agent-dir` into `PI_CODING_AGENT_DIR` before loading extensions. Watcher
+inherits that environment instead of forwarding the flag or re-resolving its path in the child.
+Pi's terminal resume command retains profiles and typed resource flags; it is separate from
+Watcher's RPC session reopen. Invalid `models.json` diagnostics go to stderr, not RPC stdout.
+Tested against Pi 1.7.0.
