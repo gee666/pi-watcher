@@ -96,4 +96,11 @@ Pi 1.7.0 resolves `--agent-dir` into `PI_CODING_AGENT_DIR` before loading extens
 inherits that environment instead of forwarding the flag or re-resolving its path in the child.
 Pi's terminal resume command retains profiles and typed resource flags; it is separate from
 Watcher's RPC session reopen. Invalid `models.json` diagnostics go to stderr, not RPC stdout.
-Tested against Pi 1.7.0.
+Pi 1.8.0 changes the storage defaults of `SessionManager.open(path)` and adds `getCustomSessionDir()`.
+Watcher does not call either API: it opens RPC side sessions with an explicit `--session-dir` and
+`--session-id`. Same-tick Pi prompts can queue by `streamingBehavior`; the overlay still marks the
+side turn busy before submitting and keeps competing input as a draft. Nonterminal pipe crashes
+still use Watcher's existing child-exit cleanup; RPC stdin errors reject pending requests.
+The overlay's picker and approval shortcuts use Pi's printable decoder for Kitty CSI-u and xterm
+modifyOtherKeys, with the Kitty-only decoder on older Pi. UI tests exercise both encoded formats.
+Tested against Pi 1.8.0.

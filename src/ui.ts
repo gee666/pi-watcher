@@ -24,6 +24,7 @@ import {
 	wrapTextWithAnsi,
 	decodeKittyPrintable,
 } from "@earendil-works/pi-tui";
+import * as piTui from "@earendil-works/pi-tui";
 import { COPY_USAGE, selectForCopy } from "./ui-copy.ts";
 import { TranscriptRenderer, sanitizeText } from "./ui-render.ts";
 import { WatcherStore } from "./ui-store.ts";
@@ -55,6 +56,9 @@ export interface OpenWatcherUIOptions {
 }
 
 type Mode = "chat" | "model" | "approval-edit";
+
+// Older supported Pi releases only expose the Kitty decoder.
+const { decodePrintableKey = decodeKittyPrintable } = piTui;
 type NoticeLevel = "info" | "warn" | "error";
 
 const RENDER_THROTTLE_MS = 40;
@@ -525,7 +529,7 @@ export class WatcherOverlay implements Component, Focusable {
 			}
 			return;
 		}
-		const printable = decodeKittyPrintable(data) ?? (data >= " " && !data.startsWith("\x1b") && !/[\u0000-\u001f\u007f]/.test(data) ? data : undefined);
+		const printable = decodePrintableKey(data) ?? (data >= " " && !data.startsWith("\x1b") && !/[\u0000-\u001f\u007f]/.test(data) ? data : undefined);
 		if (printable && printable.length <= 8) {
 			this.pickerFilter += printable;
 			this.rebuildPicker();
@@ -573,7 +577,8 @@ export class WatcherOverlay implements Component, Focusable {
 	}
 
 	private handleApprovalInput(data: string): void {
-		if (data === "/" || decodeKittyPrintable(data) === "/") {
+		const key = decodePrintableKey(data) ?? data;
+		if (key === "/") {
 			this.openCommandEditor();
 			return;
 		}
@@ -589,11 +594,11 @@ export class WatcherOverlay implements Component, Focusable {
 			this.approvalSel = Math.max(0, this.approvalSel - 1);
 		} else if (matchesKey(data, Key.right) || matchesKey(data, Key.tab) || matchesKey(data, Key.down)) {
 			this.approvalSel = Math.min(2, this.approvalSel + 1);
-		} else if (data === "s" || data === "S") {
+		} else if (key === "s" || key === "S") {
 			this.approvalSel = 0; // select only; Enter confirms. Avoids accidental sends from stray typing.
-		} else if (data === "e" || data === "E") {
+		} else if (key === "e" || key === "E") {
 			this.approvalSel = 1;
-		} else if (data === "c" || data === "C") {
+		} else if (key === "c" || key === "C") {
 			this.approvalSel = 2;
 		} else if (matchesKey(data, Key.enter)) {
 			if (this.approvalSel === 0) {

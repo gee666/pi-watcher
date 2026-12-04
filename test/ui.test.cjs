@@ -106,8 +106,10 @@ test("/model switches while running without stopping; /stop cancels side only", 
 	await tick();
 	let t = e.text(o);
 	assert.ok(t.includes("Select side model") && t.includes("p/m2"));
-	o.handleInput("m"); o.handleInput("2");
+	o.handleInput("\x1b[109:77;2u"); // Shift+M (Kitty CSI-u)
+	o.handleInput("\x1b[27;1;50~"); // 2 (xterm modifyOtherKeys)
 	t = e.text(o);
+	assert.match(t, /filter: M2/);
 	assert.ok(t.includes("p/m2") && !t.includes("q/x/y"));
 	o.handleInput("\r");
 	await tick();
@@ -172,13 +174,18 @@ test("steering approval: s only selects, Edit sends edited text, Cancel cancels,
 	assert.equal(e.result.reason, "closed");
 	assert.equal(e.store.state.approvals.length, 1, "stays pending after close");
 	const o2 = e.mk();
-	o2.handleInput("c"); o2.handleInput("\r");
+	o2.handleInput("\x1b[99u"); // c (Kitty CSI-u)
+	o2.handleInput("\r");
+	assert.equal(e.store.state.approvals.length, 0);
 	assert.deepEqual(await p2, { action: "cancel" });
 
 	// Send unedited
 	const o3 = e.mk();
 	const p3 = e.store.requestSteeringApproval({ text: "go" });
-	o3.handleInput("s"); o3.handleInput("\r");
+	o3.handleInput("\x1b[27;2;83~"); // Shift+S (xterm modifyOtherKeys)
+	assert.equal(e.store.state.approvals.length, 1, "encoded shortcut must not confirm");
+	o3.handleInput("\r");
+	assert.equal(e.store.state.approvals.length, 0);
 	assert.deepEqual(await p3, { action: "send", text: "go", edited: false });
 });
 
@@ -295,7 +302,8 @@ test("local copy commands remain available during approval without sending or ca
 	let decided = false;
 	e.store.requestSteeringApproval({ text: "Run tests" }).then(() => { decided = true; });
 	for (const [command, expected] of [["/copy", "last reply"], ["/copy me", "my command"]]) {
-		for (const ch of command) o.handleInput(ch);
+		o.handleInput("\x1b[27;1;47~"); // / (xterm modifyOtherKeys)
+		for (const ch of command.slice(1)) o.handleInput(ch);
 		o.handleInput("\r"); await tick();
 		assert.equal(copied.at(-1), expected);
 		assert.equal(e.store.state.draft, "keep my draft");
