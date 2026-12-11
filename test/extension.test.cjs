@@ -127,7 +127,10 @@ test("/watcher opens before slow startup; integrates questions, history, models,
     assert.equal(sent.length, 0);
     const approval = store.state.approvals[0];
     store.resolveApproval(approval.id, { action: "send", text: "inspect logs first", edited: true });
-    await until(() => sent.length === 1 && store.state.side.status === "idle");
+    await until(() => sent.length === 1 && store.state.side.status === "idle",
+      () => JSON.stringify({ sent: sent.length, side: store.state.side, approvals: store.state.approvals.length }));
+    assert.ok(store.state.messages.some(m => m.role === "assistant" && m.text.startsWith("TOOL steer_main OK:")),
+      "the side model must consume the approved tool result after switching");
     assert.match(sent[0].text, /\[Watcher — approved by you\] inspect logs first/);
     assert.deepEqual(sent[0].opts, { deliverAs: "steer" });
     overlay.handleInput("\x1b"); await switchRunning;

@@ -103,4 +103,10 @@ side turn busy before submitting and keeps competing input as a draft. Nontermin
 still use Watcher's existing child-exit cleanup; RPC stdin errors reject pending requests.
 The overlay's picker and approval shortcuts use Pi's printable decoder for Kitty CSI-u and xterm
 modifyOtherKeys, with the Kitty-only decoder on older Pi. UI tests exercise both encoded formats.
-Tested against Pi 1.8.0.
+Pi 1.9.1 adds a `model` prompt section that follows model switches. Watcher adds a separate
+section; the offline provider skips system patches when finding the latest user or tool message,
+including when Pi appends a model patch after an approved tool result. Watcher uses Pi's model
+registry rather than hard-coding Radius defaults or aliases. The framed/non-ASCII redraw fix is
+upstream; the overlay still bounds the rendered transcript. Pi's stdio MCP shutdown bound (~2.5s)
+fits within Watcher's 4s grace period on child stdin EOF; signal fallbacks remain unchanged.
+Tested against Pi 1.9.1.
