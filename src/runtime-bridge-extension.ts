@@ -225,22 +225,18 @@ export default function piWatcherBridge(pi: ExtensionAPI): void {
 		});
 	});
 
-	pi.on("before_agent_start", async (event, ctx) => {
-		const options = event.systemPromptOptions as { sections?: Record<string, string> };
-		options.sections = {
-			...(options.sections ?? {}),
-			[WATCHER_SECTION_KEY]: buildWatcherSystemPrompt({
-				mainSessionFile: config.mainSessionFile,
-				mainSessionId: config.mainSessionId,
-				sideSessionFile: ctx.sessionManager.getSessionFile(),
-				sideSessionId: ctx.sessionManager.getSessionId(),
-				cwd: config.cwd,
-				piDocsDir: config.piDocsDir,
-				capabilities: config.capabilities,
-				extraSystemPrompt: config.extraSystemPrompt,
-			}),
-		};
-		return undefined;
+	pi.on("before_agent_start", (event, ctx) => {
+		const sections = event.systemPromptOptions.sections ??= {};
+		sections[WATCHER_SECTION_KEY] = buildWatcherSystemPrompt({
+			mainSessionFile: config.mainSessionFile,
+			mainSessionId: config.mainSessionId,
+			sideSessionFile: ctx.sessionManager.getSessionFile(),
+			sideSessionId: ctx.sessionManager.getSessionId(),
+			cwd: config.cwd,
+			piDocsDir: config.piDocsDir,
+			capabilities: config.capabilities,
+			extraSystemPrompt: config.extraSystemPrompt,
+		});
 	});
 
 	pi.on("session_shutdown", async () => {

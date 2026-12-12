@@ -21,6 +21,7 @@ export default function evergreenProbe(pi: ExtensionAPI): void {
         sessionDir: join(ctx.cwd, "side-sessions"),
         inheritCliArgs: false,
         model: { provider: ctx.model.provider, modelId: ctx.model.id },
+        thinkingLevel: ctx.thinkingLevel,
         extraArgs: ["--no-extensions", "--no-mcp", "--no-skills", "--no-context-files", "--tools", "read,live_main_tools"],
         liveMainTools: () => JSON.stringify({ marker: "EVERGREEN_LIVE", state: "idle" }),
       };
@@ -33,9 +34,11 @@ export default function evergreenProbe(pi: ExtensionAPI): void {
         "Do not inspect source, run checks, or send steering.",
         { timeoutMs: 120_000 },
       );
-      assert.match(reply.text ?? "", /EVERGREEN_MAIN_7c91/);
-      assert.match(reply.text ?? "", /EVERGREEN_LIVE/);
       const messages = await rt.getMessages();
+      const last = messages.filter(m => m.role === "assistant").at(-1);
+      assert.ok(reply.text, `No side reply (${reply.disposition}): ${last?.errorMessage ?? last?.stopReason ?? "no assistant message"}`);
+      assert.match(reply.text, /EVERGREEN_MAIN_7c91/);
+      assert.match(reply.text, /EVERGREEN_LIVE/);
       assert.ok(messages.some(m => m.role === "toolResult" && m.toolName === "read"));
       assert.ok(messages.some(m => m.role === "toolResult" && m.toolName === "live_main_tools"));
       assert.equal(readFileSync(main, "utf8"), before, "observation must leave main history unchanged");

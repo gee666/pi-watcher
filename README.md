@@ -12,7 +12,7 @@ pi install npm:oira666_pi-watcher
 
 Then restart Pi or run `/reload`. Requires Node.js **22.19+** and the modular Pi installation. The child launcher uses Pi's package-manager loading interfaces. Standalone compiled Pi binaries are not supported.
 
-Tested against Pi 1.9.1.
+Tested against Pi 1.10.0.
 
 For local development:
 
@@ -105,7 +105,7 @@ Optional initial model and thinking defaults:
 
 - `excludedExtensions`: package/extension names, paths, `npm:`/`git:` sources, or `builtin:<name>`. An excluded directory excludes its descendants. Relative `./` paths resolve from the agent directory. **Watcher itself is always excluded.**
 - `sessionDir`: separate side-conversation storage; defaults to `<agent-dir>/pi-watcher-sessions`. Relative paths resolve from the agent directory.
-- `model` and `thinkingLevel`: initial defaults for a **new** side conversation. A resumed conversation keeps its own saved selections. If omitted, Pi selects from the inherited settings.
+- `model` and `thinkingLevel`: initial defaults for a **new** side conversation. Pi clamps the thinking level to what the selected model supports; `off` is not always available. A resumed conversation keeps its own saved selections. If omitted, Pi selects from the inherited settings.
 
 Run `/reload` after editing settings. Watcher never changes Pi's global model defaults.
 

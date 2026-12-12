@@ -109,4 +109,10 @@ including when Pi appends a model patch after an approved tool result. Watcher u
 registry rather than hard-coding Radius defaults or aliases. The framed/non-ASCII redraw fix is
 upstream; the overlay still bounds the rendered transcript. Pi's stdio MCP shutdown bound (~2.5s)
 fits within Watcher's 4s grace period on child stdin EOF; signal fallbacks remain unchanged.
-Tested against Pi 1.9.1.
+Pi 1.10.0 makes `before_agent_start` prompt options reflect the selected model after a switch.
+Watcher adds only its own section; offline integration checks both the hook and the provider prompt.
+Pi RPC remains the source of truth for thinking levels, including sparse llama.cpp lists and Astra
+without `off`. Integration covers clamping and resume; live E2E uses the host's effective thinking
+level and reports the assistant stop reason or provider error if the side reply is empty.
+Long-transcript and non-ASCII compositing improvements are upstream; Watcher still caps its overlay.
+Tested against Pi 1.10.0.

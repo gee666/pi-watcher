@@ -85,6 +85,7 @@ describe("WatcherRuntime (integration)", { skip: !piAvailable && "pi package not
 			const info = await rt.start(
 				baseOptions(sb, {
 					model: { provider: "faux", modelId: "faux-2" },
+					thinkingLevel: "xhigh",
 					liveMainTools: ({ params, mainSessionId }) => ({ text: `live:${mainSessionId}:${JSON.stringify(params)}`, details: { n: 1 } }),
 					steerMain: (req) => {
 						steerRequests.push(req);
@@ -114,7 +115,12 @@ describe("WatcherRuntime (integration)", { skip: !piAvailable && "pi package not
 
 			const models = (await rt.getAvailableModels()).map((m) => `${m.provider}/${m.id}`);
 			assert.ok(models.includes("faux/faux-1") && models.includes("faux/faux-2"));
-			assert.equal((await rt.getState()).model?.id, "faux-2");
+			const state = await rt.getState();
+			assert.equal(state.model?.id, "faux-2");
+			assert.deepEqual(await rt.getAvailableThinkingLevels(), ["low", "medium", "xhigh"]);
+			assert.equal(state.thinkingLevel, "xhigh", "initial thinking applies to the selected model");
+			await rt.setThinkingLevel("off");
+			assert.equal((await rt.getState()).thinkingLevel, "low", "Pi clamps off for the selected model");
 
 			assert.equal(await ask(rt, "hello"), "echo: hello");
 			assert.equal(await ask(rt, "SYSPROMPT"), "SYSPROMPT_OK");
@@ -164,7 +170,9 @@ describe("WatcherRuntime (integration)", { skip: !piAvailable && "pi package not
 			assert.deepEqual(rt.info?.model, { provider: "faux", id: "faux-2" });
 			const texts = (await rt.getMessages()).filter((m) => m.role === "user").length;
 			assert.ok(texts >= 4, "previous side conversation restored");
-			assert.equal((await rt.getState()).model?.id, "faux-2", "side model restored from side session");
+			const state = await rt.getState();
+			assert.equal(state.model?.id, "faux-2", "side model restored from side session");
+			assert.equal(state.thinkingLevel, "low", "saved side thinking level overrides the initial default");
 			const deltas: string[] = [];
 			const result = await rt.promptAndWait("again", { onTextDelta: (d) => deltas.push(d), timeoutMs: TIMEOUT });
 			assert.deepEqual(result, { disposition: "started", text: "echo: again" });
